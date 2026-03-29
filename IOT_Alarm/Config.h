@@ -1,0 +1,9 @@
+#pragma once
+
+#define API_KEY "FIREBASE_DB_API_KEY"
+#define DATABASE_URL "FIREBASE_DB_URL"
+#define DATABASE_SECRET "FIREBASE_DB_SECRET"
+
+#define BUZZER_PIN D8
+
+#define DEBUG 0

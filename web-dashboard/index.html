@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Alarm Dashboard Pro</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-sphere sphere-1"></div>
+        <div class="gradient-sphere sphere-2"></div>
+        <div class="gradient-sphere sphere-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-alarm"></i>
+                    </div>
+                    <div>
+                        <h1 class="logo-text">Smart Alarm Pro</h1>
+                        <p class="logo-subtitle">IoT Alarm System</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button id="themeToggle" class="icon-btn" title="Toggle Theme" data-testid="theme-toggle">
+                        <i class="bi bi-moon-stars-fill"></i>
+                    </button>
+                    <div id="deviceStatus" class="status-badge status-connecting">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Connecting...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Clock Display -->
+            <div class="clock-panel glass-panel">
+                <div class="clock-label">Device Time</div>
+                <div id="deviceTime" class="clock-display" data-testid="device-time">--:--:--</div>
+                <div class="clock-decoration"></div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav glass-panel">
+                <button class="tab-btn active" data-tab="alarms" data-testid="alarms-tab">
+                    <i class="bi bi-alarm"></i>
+                    <span>Alarms</span>
+                </button>
+                <button class="tab-btn" data-tab="history" data-testid="history-tab">
+                    <i class="bi bi-clock-history"></i>
+                    <span>History</span>
+                </button>
+                <button class="tab-btn" data-tab="settings" data-testid="settings-tab">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>About</span>
+                </button>
+            </div>
+
+            <!-- Tab Content: Alarms -->
+            <div class="tab-content active" data-content="alarms">
+                <!-- Add New Alarm -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <h2>Add New Alarm</h2>
+                    </div>
+
+                    <div class="alarm-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="input-label">
+                                    <i class="bi bi-clock"></i>
+                                    Time
+                                </label>
+                                <input id="newAlarmTime" type="time" class="time-input" data-testid="new-alarm-time">
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">
+                                    <i class="bi bi-tag"></i>
+                                    Label
+                                </label>
+                                <input id="newAlarmLabel" type="text" class="text-input" placeholder="Wake up"
+                                    data-testid="new-alarm-label">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="input-label">
+                                <i class="bi bi-calendar-week"></i>
+                                Repeat Days
+                            </label>
+                            <div class="day-selector" data-testid="day-selector">
+                                <button class="day-btn" data-day="0">S</button>
+                                <button class="day-btn" data-day="1">M</button>
+                                <button class="day-btn" data-day="2">T</button>
+                                <button class="day-btn" data-day="3">W</button>
+                                <button class="day-btn" data-day="4">T</button>
+                                <button class="day-btn" data-day="5">F</button>
+                                <button class="day-btn" data-day="6">S</button>
+                            </div>
+                        </div>
+
+                        <button id="addAlarmBtn" class="btn btn-primary" data-testid="add-alarm-btn">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Add Alarm</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alarms List -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <i class="bi bi-list-ul"></i>
+                        <h2>Active Alarms</h2>
+                        <span id="alarmCount" class="count-badge" data-testid="alarm-count">0</span>
+                    </div>
+                    <div id="alarmsList" class="alarms-list" data-testid="alarms-list">
+                        <div class="empty-state">
+                            <i class="bi bi-alarm"></i>
+                            <p>No alarms set</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Alarm Status -->
+                <div class="glass-panel alarm-status-panel">
+                    <div class="status-content">
+                        <div class="status-label">
+                            <i class="bi bi-bell"></i>
+                            <span>Current Status</span>
+                        </div>
+                        <div id="currentAlarmStatus" class="status-value" data-testid="current-alarm-status">
+                            <span class="status-icon">💤</span>
+                            <span>All Quiet</span>
+                        </div>
+                    </div>
+                    <div id="snoozeControls" class="snooze-controls hidden" data-testid="snooze-controls">
+                        <button class="btn btn-snooze" data-snooze="5" data-testid="snooze-5-btn">
+                            <i class="bi bi-alarm"></i>
+                            Snooze 5 min
+                        </button>
+                        <button class="btn btn-snooze" data-snooze="10" data-testid="snooze-10-btn">
+                            <i class="bi bi-alarm"></i>
+                            Snooze 10 min
+                        </button>
+                        <button id="stopAlarmBtn" class="btn btn-stop" data-testid="stop-alarm-btn">
+                            <i class="bi bi-stop-circle-fill"></i>
+                            STOP
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: History -->
+            <div class="tab-content" data-content="history">
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <i class="bi bi-clock-history"></i>
+                        <h2>Alarm History</h2>
+                        <button id="clearHistoryBtn" class="btn-text" data-testid="clear-history-btn">
+                            <i class="bi bi-trash"></i>
+                            Clear
+                        </button>
+                    </div>
+                    <div id="historyList" class="history-list" data-testid="history-list">
+                        <div class="empty-state">
+                            <i class="bi bi-clock-history"></i>
+                            <p>No history yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: About -->
+            <div class="tab-content" data-content="settings">
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <h2>About</h2>
+                    </div>
+                    <div class="settings-content">
+                        <div class="about-info">
+                            <p><strong>Version:</strong> 2.0.0</p>
+                            <p><strong>Features:</strong> Multiple Alarms, Snooze, History, Themes</p>
+                            <p><strong>Mode:</strong> <span id="connectionMode"
+                                    data-testid="connection-mode">Firebase</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Smart Alarm Pro - IoT Alarm System v2.0</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" data-testid="toast-notification">
+        <i class="bi bi-check-circle-fill"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <!-- Audio Element for Alarm Sound -->
+    <audio id="alarmSound" loop>
+        <source
+            src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFA==">
+        </source>
+    </audio>
+
+    <script src="firebase.js"></script>
+    <script src="ui.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
